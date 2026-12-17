@@ -193,7 +193,7 @@ static void tick_handler(void) {
 
       // tick drivers at 1Hz
       bool started = harness_check_ignition() || ignition_can || wake_can_rate;
-      bool wake_up = started || wake_on_can || wake_can_rate;
+      bool wake_up = started || wake_on_can;  // started already covers wake_can_rate
       bootkick_tick(wake_up, recent_heartbeat);
 
       // increase heartbeat counter and cap it at the uint32 limit
@@ -216,7 +216,7 @@ static void tick_handler(void) {
 
       if (!heartbeat_disabled) {
         // if the heartbeat has been gone for a while, go to SILENT safety mode and enter power save
-        if (heartbeat_counter >= (heartbeat_engaged ? HEARTBEAT_ENGAGED_CNT : HEARTBEAT_NOT_ENGAGED_CNT)) {
+        if (heartbeat_counter >= ((safety.heartbeat_engaged || safety.heartbeat_engaged_mads) ? HEARTBEAT_ENGAGED_CNT : HEARTBEAT_NOT_ENGAGED_CNT)) {
           print("device hasn't sent a heartbeat for 0x");
           puth(heartbeat_counter);
           print(" seconds. Safety is set to SILENT mode.\n");
