@@ -35,7 +35,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ['macos-latest', 'ubuntu-latest']
+        # no macOS runners for the fork
+        os: ['ubuntu-latest']
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
