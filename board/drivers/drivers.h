@@ -12,7 +12,7 @@
 
 extern bool bootkick_reset_triggered;
 
-void bootkick_tick(bool ignition, bool recent_heartbeat);
+void bootkick_tick(bool ignition, bool wake, bool recent_heartbeat);
 
 // ******************** can_common ********************
 
@@ -40,10 +40,6 @@ extern uint32_t tx_buffer_overflow;
 extern uint32_t rx_buffer_overflow;
 
 extern can_health_t can_health[PANDA_CAN_CNT];
-
-// CAN-rate wake (vtb); ignition_can and wake_on_can come from opendbc/safety/ignition.h
-extern bool wake_can_rate;
-extern uint32_t wake_can_rate_cnt;
 
 extern bool can_silent;
 extern bool can_loopback;

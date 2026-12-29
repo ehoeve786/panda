@@ -5,21 +5,18 @@
 
 bool bootkick_reset_triggered = false;
 
-void bootkick_tick(bool ignition, bool recent_heartbeat) {
+void bootkick_tick(bool ignition, bool wake, bool recent_heartbeat) {
   static uint8_t waiting_to_boot_countdown = 0;
   static uint8_t boot_reset_countdown = 0;
   static uint8_t bootkick_harness_status_prev = HARNESS_STATUS_NC;
   static bool bootkick_ign_prev = false;
+  static bool bootkick_wake_prev = false;
   static BootState boot_state = BOOT_BOOTKICK;
   BootState boot_state_prev = boot_state;
   const bool harness_inserted = (harness.status != bootkick_harness_status_prev) && (harness.status != HARNESS_STATUS_NC);
 
-  if ((ignition && !bootkick_ign_prev) || harness_inserted) {
-    // bootkick on rising edge of ignition or harness insertion
-    // TODO: wake_up is OR'd from multiple sources; if any source is permanently true
-    //   (e.g. Tesla's always-chatty bus → wake_can_rate stuck high), other sources
-    //   can never re-trigger bootkick. Track per-source edges or use a level signal
-    //   gated by SoM-up state.
+  if ((ignition && !bootkick_ign_prev) || (wake && !bootkick_wake_prev) || harness_inserted) {
+    // bootkick on rising edge of ignition, of the car powering up, or harness insertion
     boot_state = BOOT_BOOTKICK;
   } else if (recent_heartbeat) {
     // disable bootkick once openpilot is up
@@ -61,6 +58,7 @@ void bootkick_tick(bool ignition, bool recent_heartbeat) {
 
   // update state
   bootkick_ign_prev = ignition;
+  bootkick_wake_prev = wake;
   bootkick_harness_status_prev = harness.status;
   if (waiting_to_boot_countdown > 0U) {
     waiting_to_boot_countdown--;
