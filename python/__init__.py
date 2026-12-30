@@ -157,6 +157,8 @@ class Panda:
 
   INTERNAL_DEVICES = (HW_TYPE_TRES, HW_TYPE_CUATRO)
 
+  RECONNECT_TIMEOUT = 15  # seconds
+
   HARNESS_STATUS_NC = 0
   HARNESS_STATUS_NORMAL = 1
   HARNESS_STATUS_FLIPPED = 2
@@ -216,12 +218,13 @@ class Panda:
     self.close()
 
     self._handle = None
+    deadline = time.monotonic() + self.RECONNECT_TIMEOUT
     while self._handle is None:
       # try USB first, then SPI
       self._context, self._handle, serial, self.bootstub = self.usb_connect(self._connect_serial, claim=claim, no_error=wait)
       if self._handle is None:
         self._context, self._handle, serial, self.bootstub = self.spi_connect(self._connect_serial)
-      if not wait:
+      if not wait or time.monotonic() > deadline:
         break
 
     if self._handle is None:
@@ -383,8 +386,8 @@ class Panda:
       self.close()
 
     success = False
-    # wait up to 15 seconds
-    for _ in range(15*10):
+    deadline = time.monotonic() + self.RECONNECT_TIMEOUT
+    while time.monotonic() < deadline:
       try:
         self.connect(claim=False, wait=True)
         success = True
